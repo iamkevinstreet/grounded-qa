@@ -26,9 +26,9 @@ provider and its key (see [config/README.md](../config/README.md)) for real answ
 | `src/grounded_qa/config.py` | The one place settings are read: `AppSettings`, and `SETTINGS`, loaded once, for the values modules take from the config |
 | `src/grounded_qa/core/` | The logic, free of HTTP: sources, the guard, passages, retrieval, the prompt, the quote check, the answerer, the library and the audit log |
 | `src/grounded_qa/api/` | The FastAPI app: routes, the approver check, rate and size limits, headers, request ids |
-| `src/grounded_qa/evals/` | The scorers and `python -m grounded_qa.evals.run answers\|retrieval`; `shares.py`, how a number and a share are written, by the same rules as the case study; `export.py` and `index.py`, the Tableau CSV files and the index the case study reads |
+| `src/grounded_qa/evals/` | The scorers and `python -m grounded_qa.evals.run answers\|retrieval`; `shares.py`, how a number and a share are written, by the same rules as the case study; `export.py` and `index.py`, the Tableau CSV files and the index the case study reads; `served.py`, the check that stops a live run the provider never served |
 | `src/grounded_qa/dashboard/` | The Dash dashboard and the Plotly figures the case study draws: `data.py` and `rows.py` read the run files into the tables the dashboard and the export share; `views.py` picks what the page shows; `theme.py`, `outcome_charts.py`, `retrieval_charts.py`, `run_charts.py` and `tiles.py` draw it; `layout.py`, `page.py` and `app.py` lay out and serve the page; `export.py` writes the figures |
-| `tests/` | 145 tests, offline; `support.py` holds shared helpers, `conftest.py` the fixtures |
+| `tests/` | 153 tests, offline; `support.py` holds shared helpers, `conftest.py` the fixtures |
 
 The core depends on interfaces, not libraries: the answerer takes anything that can `search`, and
 the retriever takes any `Embedder`, so tests pass small stand-ins and the real choice is made once,
@@ -44,6 +44,7 @@ from settings.
 | `python -m grounded_qa.dashboard` | Serves the dashboard; `--export-figures` writes the case study's figures instead |
 | `python -m grounded_qa.evals.export` | Writes the three Tableau CSV files |
 | `python -m grounded_qa.evals.index` | Writes the index of committed live results |
+| `python -m grounded_qa.evals.served <names>` | Fails when, in the newest results of a run named, the provider failed cases and no model call succeeded; the live workflow runs it before it publishes |
 
 Run them as `uv run --project backend --no-sync python -m ...`, or through the Makefile:
 `make dashboard` serves the dashboard and `make publish` writes the figures, the CSV files and the

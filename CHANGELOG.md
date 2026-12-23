@@ -30,6 +30,18 @@ names belongs to that history and is not in this repository.
   are 145. `config/README.md` called `[llm] judge_model` unused, though it has named the judge's
   model since v0.4.0, and left `[eval] judge_budget_usd` out of its list of every setting.
   `SECURITY.md` pointed to "Unresolved questions" in the README, whose bullet is "Unresolved".
+- **A refused key stops the live run.** On Dec 22, 2026 the stored key had expired: two runs of the
+  live workflow got HTTP 401 on every model call, still ended as successes, and committed four
+  results files to `eval-results` in which 55 or 56 of the 56 cases had failed. The workflow now
+  asks Anthropic whether it accepts the key before the runs, with one request for the list of
+  models, which costs nothing, and on a 401 or 403 fails with the name of the secret to renew.
+  After the runs, the new `python -m grounded_qa.evals.served` reads each new results file and
+  fails the job when the provider failed cases and no model call in the run succeeded, so a key
+  revoked after the check, or an outage, publishes nothing either: no figures, no artifact, no
+  commit. A case that ended without calling the model, as when nothing in the sources matches,
+  does not count as a call, which is the 55 of 56. A run with wrong answers still publishes, and
+  so does a run the provider failed only in part. 8 new tests, one of which holds the list of the
+  providers' error types to the installed libraries; 153 backend tests.
 - **A way to write from here.** Under the link to the case study, the README gives the email address,
   with a subject that says the email came from this repository, so a reader who found the project on
   GitHub can write without going to the site first.

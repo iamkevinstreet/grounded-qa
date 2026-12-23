@@ -120,7 +120,7 @@ client's model. `ask` calls the model, so every MCP client's questions together 
   model gives semantic and hybrid modes instead.
 - **Chosen solution:** retrieve, fence, draft as JSON, check every quote, and return only what held,
   over sources that carry their own SHA-256 and change only through audited approver routes.
-- **Test plan:** 145 backend and 14 frontend tests, a test proving every expected answer's evidence
+- **Test plan:** 153 backend and 14 frontend tests, a test proving every expected answer's evidence
   is in its source, and a 56-case evaluation, offline in CI and live by hand. In a live run a model
   judge also grades each answered case against the expected facts and the whole text of the
   passages it cites, and the run reports how often the judge agrees with the fixed check
@@ -227,6 +227,14 @@ writes [`figures.json`](data/evals/results/figures.json) (the four charts the ca
 [`data/export/`](data/README.md) from the same tables, so every view agrees. The live workflow
 does the same after each run.
 
+A key the provider refuses stops the live workflow, and nothing is published. Before the runs, the
+workflow asks Anthropic whether it accepts the key, with one request for the list of models, which
+costs nothing; on a 401 or 403 the job fails and names the secret to renew, `ANTHROPIC_API_KEY`.
+After the runs, `python -m grounded_qa.evals.served` reads each new results file and fails the job
+when the provider failed cases and no model call in the run succeeded, as when a key is revoked
+after the check or the provider is down. A run with wrong answers is a result and is still
+published; so is a run the provider failed only in part.
+
 ## Configuration
 
 Everything the project configures lives in `config/`: `config.toml` holds every setting and
@@ -288,7 +296,7 @@ security control and is left out; and nothing on GitHub stops a push.
 
 ```sh
 make check   # ruff, mypy (strict), kds-standards, ESLint, Stylelint, Prettier, tsc
-make test    # 145 backend and 14 frontend tests
+make test    # 153 backend and 14 frontend tests
 make eval    # the offline evaluation
 ```
 
@@ -314,7 +322,7 @@ grounded-qa/
 │   ├── src/grounded_qa/  config.py, core/ (the logic), api/ (FastAPI), mcp_server/ (the MCP
 │   │                     server), evals/ (scorers, runner, exports), dashboard/ (the Dash app,
 │   │                     the case study's figures)
-│   └── tests/            145 tests, offline
+│   └── tests/            153 tests, offline
 ├── frontend/             the web app (React, TypeScript, Vite)
 │   ├── src/              pages/, components/, lib/, styles/, the API client, config.ts
 │   └── tests/            14 tests

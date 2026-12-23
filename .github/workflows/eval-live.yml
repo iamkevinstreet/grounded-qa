@@ -5,10 +5,11 @@
 ########################################################################
 # Author:            Kevin Street
 # Created on:        2026-10-29
-# Last modified on:  2026-12-06
+# Last modified on:  2026-12-23
 #
-# Runs by hand: retrieval in all three modes, the answer evaluation
-# against a real model, then its figures, CSV files and index.
+# Runs by hand: a check that the provider accepts the key, retrieval in
+# all three modes, the answer evaluation against a real model, a check
+# that the model was reached, then its figures, CSV files and index.
 #
 # Every job checks the permitted hours first, and does not start when it
 # could still be running on a weekday between 7:00 AM and 5:00 PM in
@@ -22,6 +23,12 @@ name: eval-live
 # each per mode). After the runs, the figures, the Tableau CSV files and the index
 # the case study reads are built. Results are committed to the eval-results branch and uploaded
 # as an artifact; merging that branch into main publishes them.
+#
+# A key the provider refuses stops the job twice over. Before the runs, one free request asks
+# Anthropic whether it accepts the key, and a 401 or 403 fails the job with the name of the secret
+# to renew. After them, grounded_qa.evals.served fails the job when the provider failed cases of a
+# run and no model call in it succeeded, so a key revoked after the check, or an outage, builds,
+# uploads and commits nothing either. A run with wrong answers is a result, and is published.
 #
 # Each run also keeps its spans beside its results (<run>-<time>.spans.jsonl), and sends them to
 # Langfuse when the LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY repository secrets are set
@@ -109,6 +116,25 @@ jobs:
           if [ -z "$ANTHROPIC_API_KEY" ]; then
             echo "ANTHROPIC_API_KEY is not set as a repository secret"; exit 1; fi
 
+      # One GET of the models list, which costs nothing. The key goes to curl on standard input,
+      # not on its command line, and only the status code comes back.
+      - name: Check the provider accepts the key
+        if: inputs.answers
+        run: |
+          status=$(printf 'x-api-key: %s\n' "$ANTHROPIC_API_KEY" \
+            | curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 \
+              --header @- --header 'anthropic-version: 2023-06-01' \
+              https://api.anthropic.com/v1/models) || true
+          case "$status" in
+            200) echo "Anthropic accepts the key" ;;
+            401 | 403)
+              echo "Anthropic refused the key (HTTP ${status}): renew the ANTHROPIC_API_KEY secret"
+              exit 1 ;;
+            *)
+              echo "The key could not be checked: HTTP ${status} from Anthropic (000: no answer)"
+              exit 1 ;;
+          esac
+
       - name: Retrieval in keyword, semantic and hybrid modes
         run: make eval-retrieval
 
@@ -123,6 +149,12 @@ jobs:
         run: >
           uv run --project backend --no-sync python -m grounded_qa.evals.run answers
           --mode hybrid --name "live-hybrid"
+
+      - name: Stop when no model call succeeded in a run, so nothing of it is published
+        if: inputs.answers
+        run: >
+          uv run --project backend --no-sync python -m grounded_qa.evals.served
+          live-keyword live-hybrid
 
       - name: Figures, CSV files and index for the case study
         if: inputs.answers
