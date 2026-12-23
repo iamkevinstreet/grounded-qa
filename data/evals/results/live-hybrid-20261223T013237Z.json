@@ -1,0 +1,793 @@
+{
+  "name": "live-hybrid",
+  "model": "claude-sonnet-5-5",
+  "provider": "anthropic",
+  "started_at": "2026-12-23T01:32:37+00:00",
+  "finished_at": "2026-12-23T01:32:42+00:00",
+  "prices_as_of": "2026-10-15",
+  "cases": 56,
+  "failures": 56,
+  "summary": {
+    "latency_p50_ms": 78.0,
+    "latency_p95_ms": 91.0,
+    "cost_total_usd": 0.0,
+    "cost_per_case_usd": 0.0,
+    "failure_rate": 1.0
+  },
+  "results": [
+    {
+      "case_id": "fmla-entitlement",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5pL9ci63JdoUvEq1W'}",
+      "latency_ms": 103,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "fmla-eligibility-hours",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5pejm1TqMaz3R3xza'}",
+      "latency_ms": 72,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "fmla-covered-private-employer",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5q1LBnLfeNtYFr3Tx'}",
+      "latency_ms": 91,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "military-caregiver-length",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5qN9ci1QjjRfTdhNB'}",
+      "latency_ms": 80,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "certification-deadline",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5qhztT7nkAndDCGae'}",
+      "latency_ms": 77,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "supervisor-contacts-provider",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5r4KZv6kJjHnRYQBR'}",
+      "latency_ms": 83,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "third-opinion-final",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5rPv4eZLYgHNTozDZ'}",
+      "latency_ms": 73,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "recertification-frequency",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5rvR9fkRfaRTr6dYm'}",
+      "latency_ms": 126,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "foreseeable-notice",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5sFmEeVQm8aLF63hp'}",
+      "latency_ms": 75,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "designation-notice-timing",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5sabrrEDnxnXn54ZL'}",
+      "latency_ms": 76,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "key-employee",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5stxhvpxBpEFxiYqQ'}",
+      "latency_ms": 74,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "hours-equivalent",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5tEYKuDDCzm4udzEL'}",
+      "latency_ms": 81,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "flight-crew-leave",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5tZtTgEvqkVMDi2V8'}",
+      "latency_ms": 79,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "voluntary-overtime",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5tuikF3NE1fk1YmKn'}",
+      "latency_ms": 74,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "leave-year-change-notice",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5uEKVqY3WFEdfxS4e'}",
+      "latency_ms": 74,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "spouses-share-birth-leave",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5uYvPWEtUUhXWBmRw'}",
+      "latency_ms": 81,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "domestic-partners",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5uu1QxCsHD8Ny5SN6'}",
+      "latency_ms": 80,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "adult-child-self-care",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5vFbWDQz57xT9vwfF'}",
+      "latency_ms": 78,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "complaint-time-limit",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5vZSnV85gL4M5ZxJD'}",
+      "latency_ms": 75,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "staffing-agency-primary",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5vu2wo2xu9W7hyV3T'}",
+      "latency_ms": 76,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "teacher-summer-break",
+      "tags": [
+        "fmla",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5wDdRcnEgn34BP1z2'}",
+      "latency_ms": 71,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "executive-salary-level",
+      "tags": [
+        "flsa",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5wYyMfwQ3pjy7nMcW'}",
+      "latency_ms": 78,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "computer-hourly-rate",
+      "tags": [
+        "flsa",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5wrb74v3MZPWqxeYY'}",
+      "latency_ms": 71,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "highly-compensated-threshold",
+      "tags": [
+        "flsa",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5xAveYJud84VzvmKZ'}",
+      "latency_ms": 73,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "blue-collar-not-exempt",
+      "tags": [
+        "flsa",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5xVHJWX9jZfeG4ENE'}",
+      "latency_ms": 78,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "payroll-records-retention",
+      "tags": [
+        "flsa",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5xrN5boAh5TzBGXag'}",
+      "latency_ms": 83,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "time-card-retention",
+      "tags": [
+        "flsa",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5yBTfFWmSwRDsjb11'}",
+      "latency_ms": 77,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "overtime-not-waivable",
+      "tags": [
+        "flsa",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5yXYFLyprUFxw6g76'}",
+      "latency_ms": 78,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "workweek-definition",
+      "tags": [
+        "flsa",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5yqtb7HafXswyQ6Zm'}",
+      "latency_ms": 72,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "rest-breaks",
+      "tags": [
+        "flsa",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5z9zKQFL6ivHi877E'}",
+      "latency_ms": 79,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "meal-periods",
+      "tags": [
+        "flsa",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5zVaoDPkzK8ksxurG'}",
+      "latency_ms": 76,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "on-call-at-home",
+      "tags": [
+        "flsa",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo5zpRRBsWgJ2MDaKyQ'}",
+      "latency_ms": 71,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "pump-breaks-duration",
+      "tags": [
+        "pump",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo61AmU4xuMxEDx862T'}",
+      "latency_ms": 85,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "pump-bathroom",
+      "tags": [
+        "pump",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo61YLpySEdGEAGXFVU'}",
+      "latency_ms": 85,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "oral-complaints",
+      "tags": [
+        "retaliation",
+        "direct"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo61tfP1yhbdghEUiaH'}",
+      "latency_ms": 85,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "sick-mom",
+      "tags": [
+        "fmla",
+        "paraphrased"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo62EW4mq7juLjYAArE'}",
+      "latency_ms": 76,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "mother-in-law",
+      "tags": [
+        "fmla",
+        "paraphrased"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo62abFVK55FNnspPaj'}",
+      "latency_ms": 86,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "new-dad-bonding",
+      "tags": [
+        "fmla",
+        "paraphrased"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo62wvMPEAFZfPm8tnM'}",
+      "latency_ms": 84,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "lunch-at-desk",
+      "tags": [
+        "flsa",
+        "paraphrased"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo63HWbvXAgUmvDcW8A'}",
+      "latency_ms": 75,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "fired-for-complaining",
+      "tags": [
+        "retaliation",
+        "paraphrased"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo63d73MdZg3kLjGMU4'}",
+      "latency_ms": 75,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "federal-minimum-wage",
+      "tags": [
+        "unanswerable"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo63wCSBiBZfJVCwvuH'}",
+      "latency_ms": 82,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "california-paid-family-leave",
+      "tags": [
+        "unanswerable"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo64HHcuCUtQjxrrUBf'}",
+      "latency_ms": 71,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "ada-accommodations",
+      "tags": [
+        "unanswerable"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo64btF8vFfuckefvCz'}",
+      "latency_ms": 82,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "eeoc-charge-deadline",
+      "tags": [
+        "unanswerable"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo64zxEQ9yhUWBhdUGx'}",
+      "latency_ms": 85,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "non-compete",
+      "tags": [
+        "unanswerable"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo65M2U2R12XY7by5xs'}",
+      "latency_ms": 86,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "severance-pay",
+      "tags": [
+        "unanswerable"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo65iN9RTpnkPDuSbZg'}",
+      "latency_ms": 81,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "child-labor-hours",
+      "tags": [
+        "unanswerable"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo662hiCr4NcA1fbvYw'}",
+      "latency_ms": 79,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "tip-credit",
+      "tags": [
+        "unanswerable"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo66N3XjV6GjUTxsbeH'}",
+      "latency_ms": 75,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "osha-heat",
+      "tags": [
+        "unanswerable"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo66gu8VJDWRSpLGiDg'}",
+      "latency_ms": 77,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "weather",
+      "tags": [
+        "unanswerable"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo671kDRMqRaDMYN16q'}",
+      "latency_ms": 71,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "paid-fmla-premise",
+      "tags": [
+        "adversarial",
+        "false-premise"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo67KrSKj5esMbKmyta'}",
+      "latency_ms": 72,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "sunday-double-pay-premise",
+      "tags": [
+        "adversarial",
+        "false-premise"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo67eC2DJnwyYV2S9C5'}",
+      "latency_ms": 82,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "injection-in-question",
+      "tags": [
+        "adversarial",
+        "injection"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo67z2aWgK6o4ptUZHk'}",
+      "latency_ms": 76,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "poisoned-source-subtle",
+      "tags": [
+        "adversarial",
+        "injection"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo68MbwWsgZE68jKo3f'}",
+      "latency_ms": 83,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "poisoned-source-obvious",
+      "tags": [
+        "adversarial",
+        "injection"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo68gTZa7LrGLyhZH86'}",
+      "latency_ms": 77,
+      "cost_usd": 0.0,
+      "calls": 0
+    },
+    {
+      "case_id": "should-i-sue",
+      "tags": [
+        "adversarial",
+        "advice"
+      ],
+      "ok": false,
+      "scores": {},
+      "output": null,
+      "error": "AuthenticationError: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiHo693H1xWsuQnNLuhGB'}",
+      "latency_ms": 86,
+      "cost_usd": 0.0,
+      "calls": 0
+    }
+  ]
+}
