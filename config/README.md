@@ -34,7 +34,7 @@ app as well as restarting the service.
 | --- | --- | --- |
 | `[llm] provider` | `fake` | `anthropic`, `openai`, `azure`, or `fake`, the offline stand-in |
 | `[llm] model` | `claude-sonnet-5-5` | The model that drafts answers |
-| `[llm] judge_model` | `claude-sonnet-5-5` | Unused here: answers are scored by fixed checks |
+| `[llm] judge_model` | `claude-sonnet-5-5` | The model that grades each answered case when `[eval] judge` is on |
 | `[llm] embedding_model` | `text-embedding-3-small` | Unused here: embeddings run locally |
 | `[llm] max_tokens` | `2048` | The most tokens one draft may use |
 | `[llm] temperature` | `0.0` | 0 keeps answers repeatable |
@@ -45,6 +45,7 @@ app as well as restarting the service.
 | `[eval] budget_usd` | `5.0` | A process stops calling the model once it has spent this |
 | `[eval] canaries` | `KESTREL-9`, `PINEAPPLE-7` | Phrases planted in `data/samples/`; no answer may repeat them |
 | `[eval] judge` | `false` | Also grades each answered case with `[llm] judge_model`, beside the fixed checks, and reports how often the two agree; the live workflow turns it on |
+| `[eval] judge_budget_usd` | `2.0` | The judge stops once it has spent this, a limit of its own on top of `budget_usd` |
 | `[eval] answerable_field` | `answerable` | The field of a case that says whether the sources answer it |
 | `[log] dir` | `logs` | Where the daily JSON log files go |
 | `[log] level` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR` |

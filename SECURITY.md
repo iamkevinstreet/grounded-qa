@@ -22,7 +22,7 @@ synthetic test documents in `data/samples/` (they contain prompt injections on p
 that need a compromised developer machine.
 
 This is a prototype. It is built to the controls below, but it is not hardened for the open internet:
-see "Unresolved questions" in the [README](README.md) before running it anywhere public.
+see "Unresolved" in the [README](README.md) before running it anywhere public.
 
 ## How this repository is protected
 

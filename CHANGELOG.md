@@ -26,6 +26,10 @@ names belongs to that history and is not in this repository.
   takes a mapping of any values and checks each field as the constructor did: four valid calls
   gave the same source as before, and three invalid ones the same errors. The 145 backend tests
   pass, and the types pass on mypy 2.4.1 and on 2.5.0.
+- **The READMEs, checked against the code.** `backend/README.md` said 125 backend tests where there
+  are 145. `config/README.md` called `[llm] judge_model` unused, though it has named the judge's
+  model since v0.4.0, and left `[eval] judge_budget_usd` out of its list of every setting.
+  `SECURITY.md` pointed to "Unresolved questions" in the README, whose bullet is "Unresolved".
 - **A way to write from here.** Under the link to the case study, the README gives the email address,
   with a subject that says the email came from this repository, so a reader who found the project on
   GitHub can write without going to the site first.
