@@ -6,7 +6,7 @@
 """
 Author:            Kevin Street
 Created on:        2026-10-29
-Last modified on:  2026-11-03
+Last modified on:  2026-12-24
 
 Tests the HTTP service: answers, limits, headers, the approver routes
 and the audit trail.
@@ -88,8 +88,8 @@ def _client(settings: AppSettings | None = None, provider: Any = None) -> Iterat
     )
     # log.debug("Builds the app around it")
     app = create_app(settings, adapter=adapter)
-    # log.debug("Starts the app, which runs its startup")
-    with TestClient(app) as client:
+    # log.debug("Starts the app, which runs its startup, under a host name it answers to")
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         # log.debug("Hands the client to the test")
         yield client
 
@@ -258,6 +258,39 @@ def test_oversized_body_is_refused(client: TestClient) -> None:
     response = client.post("/api/v1/ask", content=b"x" * 300_000)
     # log.debug("Checks the status")
     assert response.status_code == 413
+
+
+# log.debug("Defines the test that a body must declare its size")
+@pytest.mark.parametrize("declared", [{}, {"Content-Length": "10"}])
+def test_a_body_sent_in_chunks_is_refused(client: TestClient, declared: dict[str, str]) -> None:
+    """A chunked body cannot be measured unread, so it gets 411.
+
+    Args:
+        client: A test client whose app has no approver token.
+        declared: The length the request declares beside its chunks:
+            none, or a small one the server would ignore.
+    """
+    # log.debug("Posts far more than the limit in chunks")
+    response = client.post(
+        "/api/v1/ask",
+        content=iter([b"x" * 100_000] * 3),
+        headers={"Transfer-Encoding": "chunked", **declared},
+    )
+    # log.debug("Checks the status, and that the reply still carries the headers")
+    assert response.status_code == 411 and response.headers["X-Content-Type-Options"]
+
+
+# log.debug("Defines the test that other host names are refused")
+def test_other_host_names_are_refused(client: TestClient) -> None:
+    """A page on another name cannot reach the service through DNS.
+
+    Args:
+        client: A test client whose app has no approver token.
+    """
+    # log.debug("Sends a request addressed to another host")
+    response = client.get("/api/v1/health", headers={"Host": "attacker.example"})
+    # log.debug("Checks it is refused, with the headers still set")
+    assert response.status_code == 400 and response.headers["X-Content-Type-Options"]
 
 
 # log.debug("Defines the approver checks")

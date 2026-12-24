@@ -79,19 +79,20 @@ app as well as restarting the service.
 | `[retrieval] keyword_mode` | `keyword` | The name of the mode that ranks by shared words alone, with no embedding model |
 | `[answer] min_quote_words` | `4` | The shortest quote a citation may give |
 | `[answer] max_words` | `150` | The longest answer the model may write |
-| `[api] host` | `127.0.0.1` | The address the server listens on; this machine only |
+| `[api] host` | `127.0.0.1` | The address the server listens on; this machine only, and any other address is refused, since asking a question needs no sign-in |
 | `[api] port` | `8000` | The port it listens on |
 | `[api] min_question_chars` | `3` | The shortest question accepted |
 | `[api] max_question_chars` | `1000` | The longest question accepted |
 | `[api] max_source_bytes` | `200000` | The largest document an approver may add |
 | `[api] asks_per_minute` | `20` | Questions one client may ask per minute |
 | `[api] allowed_origins` | `http://localhost:5173` | Browser origins allowed to call the API |
+| `[api] allowed_hosts` | `localhost`, `127.0.0.1` | Host names requests may be addressed to |
 | `[api] prefix` | `/api/v1` | The path every route lives under; the web app calls it |
 | `[api] request_id_header` | `X-Request-ID` | The header that carries each request's id, the client's or a new one |
 | `[text] encoding` | `utf-8` | How text becomes bytes: source files, hashes, sizes, tokens and result files |
 | `[time] ms_per_second` | `1000` | Milliseconds in a second: request timings in the logs, trace lines in the web app |
 | `[web] hash_chars` | `12` | How many characters of a SHA-256 the web app shows |
-| `[dashboard] host`, `[dashboard] port` | `127.0.0.1`, `8050` | Where the evaluation dashboard listens; this machine only, since it has no sign-in |
+| `[dashboard] host`, `[dashboard] port` | `127.0.0.1`, `8050` | Where the evaluation dashboard listens; this machine only, and any other address is refused, since it has no sign-in |
 | `[dashboard_ids] url` ... `wrong_table` | `url`, `scheme`, `runs`, `legend`, `tiles`, `outcomes`, `retrieval`, `latency`, `cost`, `wrong-table` | The ids of the dashboard's parts, which its layout and its callbacks share |
 | `[columns] run_id` ... `cost_per_case` | `run_id`, `run`, `model`, `mode`, `started_at`, `kind`, `prices_as_of`, `case_id`, `case_kind`, `outcome`, `latency_ms`, `cost_per_case_usd` | The column names of the tables the dashboard draws and the Tableau CSV files hold |
 | `[charts] light_scheme`, `dark_scheme` | `light`, `dark` | The two colour schemes; the exported figures use the light one |

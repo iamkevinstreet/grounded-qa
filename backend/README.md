@@ -28,7 +28,7 @@ provider and its key (see [config/README.md](../config/README.md)) for real answ
 | `src/grounded_qa/api/` | The FastAPI app: routes, the approver check, rate and size limits, headers, request ids |
 | `src/grounded_qa/evals/` | The scorers and `python -m grounded_qa.evals.run answers\|retrieval`; `shares.py`, how a number and a share are written, by the same rules as the case study; `export.py` and `index.py`, the Tableau CSV files and the index the case study reads; `served.py`, the check that stops a live run the provider never served |
 | `src/grounded_qa/dashboard/` | The Dash dashboard and the Plotly figures the case study draws: `data.py` and `rows.py` read the run files into the tables the dashboard and the export share; `views.py` picks what the page shows; `theme.py`, `outcome_charts.py`, `retrieval_charts.py`, `run_charts.py` and `tiles.py` draw it; `layout.py`, `page.py` and `app.py` lay out and serve the page; `export.py` writes the figures |
-| `tests/` | 153 tests, offline; `support.py` holds shared helpers, `conftest.py` the fixtures |
+| `tests/` | 158 tests, offline; `support.py` holds shared helpers, `conftest.py` the fixtures |
 
 The core depends on interfaces, not libraries: the answerer takes anything that can `search`, and
 the retriever takes any `Embedder`, so tests pass small stand-ins and the real choice is made once,

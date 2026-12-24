@@ -10,6 +10,13 @@ names belongs to that history and is not in this repository.
 
 ## Unreleased
 
+- **Every body is measured, and both servers stay on this machine.** SECURITY.md says every request
+  body has a size limit, but the check took a body that declared no size for an empty one: a 3 MB
+  question sent in chunks was read and parsed. A body sent in chunks, or one that does not declare
+  its size, now gets 411. Two more checks of intake-conflicts-agent and eeoc-charge-intake are
+  here now. A request addressed to a host name outside the new `[api] allowed_hosts` gets 400, and
+  the API and the dashboard refuse to start on an address other machines can reach, since asking a
+  question and reading the dashboard need no sign-in. 5 new tests; 158 backend tests.
 - **The backend's audit ignores one Pillow advisory until a mended release is out.** An advisory
   of Dec 22, 2026 names every Pillow up to 13.0.0, the newest (CVE-2026-137940,
   GHSA-rr9w-vmjp-9cg9): `ImageMath`'s integer divide or modulo of INT32_MIN by -1 crashes the

@@ -6,7 +6,7 @@
 """
 Author:            Kevin Street
 Created on:        2026-10-29
-Last modified on:  2026-11-08
+Last modified on:  2026-12-24
 
 Loads the service's settings, the one place they are read: the shared
 kds settings plus the service's own data, retrieval, answer, evaluation,
@@ -32,12 +32,12 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Final, Literal
+from typing import Final, Literal, Self
 
 # Third-party
 from kds.logs import get_logger
 from kds.settings import Settings
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 
 ########################################################################
 #                                                                      #
@@ -69,6 +69,8 @@ KEYWORD_MODE: Final = "keyword"
 MS_PER_SECOND = 1000
 # log.debug("Sets the address that means this machine only")
 LOCALHOST: Final = "127.0.0.1"
+# log.debug("Lists the addresses that only this machine can reach")
+LOOPBACK = frozenset({LOCALHOST, "::1", "localhost"})
 # log.debug("Sets the highest port number")
 MAX_PORT = 65535
 # log.debug("Sets the most runs a chart compares: one per step of the run ramp")
@@ -185,6 +187,8 @@ class AppSettings(Settings):
     api_asks_per_minute: int = Field(default=20, ge=1)
     # log.debug("Holds the browser origins allowed to call the API")
     api_allowed_origins: tuple[str, ...] = ("http://localhost:5173",)
+    # log.debug("Holds the host names requests may be addressed to")
+    api_allowed_hosts: tuple[str, ...] = ("localhost", LOCALHOST)
     # log.debug("Holds the path every route lives under, with its version")
     api_prefix: str = "/api/v1"
     # log.debug("Holds the header that carries each request's id")
@@ -326,6 +330,39 @@ class AppSettings(Settings):
             raise ValueError(msg)
         # log.debug("Returns the token")
         return token
+
+    # log.debug("Defines the check that neither server listens beyond this machine")
+    @model_validator(mode="after")
+    def _this_machine_only(self) -> Self:
+        """Refuses to listen beyond this machine: there is no sign-in.
+
+        Returns:
+            The settings, unchanged.
+
+        Raises:
+            ValueError: When the API or the dashboard would listen on an
+                address other machines can reach.
+        """
+        # log.debug("Finds any server that would listen beyond this machine")
+        exposed = [
+            name
+            for name, host in (
+                ("[api] host", self.api_host),
+                ("[dashboard] host", self.dashboard_host),
+            )
+            if host not in LOOPBACK
+        ]
+        # log.debug("Refuses them: anyone could spend on the model and read the results")
+        if exposed:
+            # log.debug("Words the error")
+            msg = (
+                f"{' and '.join(exposed)} must stay on this machine (127.0.0.1): "
+                "asking a question and the dashboard need no sign-in"
+            )
+            # log.debug("Raises it")
+            raise ValueError(msg)
+        # log.debug("Returns the settings unchanged")
+        return self
 
 
 # log.debug("Defines the loader every module calls")

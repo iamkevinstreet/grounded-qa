@@ -6,7 +6,7 @@
 """
 Author:            Kevin Street
 Created on:        2026-10-29
-Last modified on:  2026-11-07
+Last modified on:  2026-12-24
 
 Builds the HTTP app: startup, request ids, security headers, size
 limits, CORS and errors. Every response carries the request id and the
@@ -33,6 +33,7 @@ from typing import Any, Final, cast
 # Third-party
 from fastapi import FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from kds.args import required
 from kds.llm import BudgetExceededError, ModelAdapter, TransientError
@@ -87,6 +88,12 @@ SECURITY_HEADERS = {
 }
 # log.debug("Sets the room for JSON fields beside a source's text")
 BODY_SLACK_BYTES = 16_384
+# log.debug("Lists the methods that carry a body, which must declare its length")
+BODY_METHODS = frozenset({"POST", "PUT", "PATCH"})
+# log.debug("Names the header that declares a body's length")
+CONTENT_LENGTH = "content-length"
+# log.debug("Names the header of a body sent in chunks, whose size no header can be trusted for")
+CHUNKED = "transfer-encoding"
 # log.debug("Sets the key error bodies carry their message under")
 DETAIL = "detail"
 # log.debug("Names the key an operation in the API schema keeps its description under")
@@ -172,6 +179,8 @@ def create_app(
     )
     # log.debug("Keeps the settings for the approver check")
     app.state.settings = config
+    # log.debug("Refuses requests for any other host name; added first, so it sits innermost")
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(config.api_allowed_hosts))
     # log.debug("Allows only the configured browser origins")
     app.add_middleware(
         CORSMiddleware,
@@ -260,6 +269,42 @@ def _lifespan(
     return lifespan
 
 
+# log.debug("Defines the check of a body's declared size")
+def _refusal(request: Request | None = None, max_body: int | None = None) -> Response | None:
+    """Refuses a body with no declared length or one over the limit.
+
+    A chunked body could only be measured by reading it, so it is
+    refused instead, even beside a Content-Length: the server reads the
+    chunks and ignores the length.
+
+    Args:
+        request: The request to check. Required.
+        max_body: The largest request body accepted, in bytes.
+            Required.
+
+    Returns:
+        A 411 or 413 answer; None when the body may be read.
+    """
+    # log.debug("Takes the request, which the caller must give")
+    request = required(request=request)
+    # log.debug("Takes the body size limit, which the caller must give")
+    max_body = required(max_body=max_body)
+    # log.debug("Reads the declared body size")
+    length = request.headers.get(CONTENT_LENGTH)
+    # log.debug("Refuses a body sent in chunks, or one that does not declare its length")
+    if CHUNKED in request.headers or (length is None and request.method in BODY_METHODS):
+        # log.debug("Answers 411")
+        return JSONResponse(
+            {DETAIL: "send the body with a Content-Length"}, status.HTTP_411_LENGTH_REQUIRED
+        )
+    # log.debug("Refuses a body over the limit before reading it")
+    if length is not None and (not length.isdigit() or int(length) > max_body):
+        # log.debug("Answers 413")
+        return JSONResponse({DETAIL: "request body too large"}, status.HTTP_413_CONTENT_TOO_LARGE)
+    # log.debug("Lets the request through")
+    return None
+
+
 # log.debug("Defines the middleware every request passes through")
 def _edge(max_body: int | None = None) -> Callable[[Request, Next], Awaitable[Response]]:
     """Returns middleware that ids, limits, logs and secures requests.
@@ -276,7 +321,7 @@ def _edge(max_body: int | None = None) -> Callable[[Request, Next], Awaitable[Re
 
     # log.debug("Defines the middleware itself")
     async def edge(request: Request | None = None, call_next: Next | None = None) -> Response:
-        """Runs the request under its id; refuses oversized bodies.
+        """Runs the request under its id; refuses a body out of bounds.
 
         Args:
             request: The incoming request. Required.
@@ -296,17 +341,10 @@ def _edge(max_body: int | None = None) -> Callable[[Request, Next], Awaitable[Re
         started = time.perf_counter()
         # log.debug("Runs the request under its id")
         with new_request_id(given if REQUEST_ID_RE.fullmatch(given) else None) as request_id:
-            # log.debug("Reads the declared body size")
-            length = request.headers.get("content-length", "0")
-            # log.debug("Refuses a body over the limit before reading it")
-            if not length.isdigit() or int(length) > max_body:
-                # log.debug("Answers 413")
-                response: Response = JSONResponse(
-                    {DETAIL: "request body too large"}, status.HTTP_413_CONTENT_TOO_LARGE
-                )
-            else:
-                # log.debug("Passes the request on")
-                response = await call_next(request)
+            # log.debug("Refuses a body whose size is not declared or over the limit")
+            refused = _refusal(request, max_body)
+            # log.debug("Passes any other request on")
+            response = await call_next(request) if refused is None else refused
             # log.debug("Adds the security headers and the request id")
             response.headers.update({**SECURITY_HEADERS, REQUEST_ID: request_id})
             # log.debug("Logs the request as one JSON line")

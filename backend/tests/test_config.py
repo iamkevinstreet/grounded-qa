@@ -6,7 +6,7 @@
 """
 Author:            Kevin Street
 Created on:        2026-10-29
-Last modified on:  2026-11-03
+Last modified on:  2026-12-24
 
 Tests config/config.toml lists every setting at its default and holds
 no secret, and that a weak approver token is refused.
@@ -88,3 +88,19 @@ def test_short_approver_token_is_refused() -> None:
     with pytest.raises(ValidationError, match="token_urlsafe"):
         # log.debug("Builds settings with a short token")
         AppSettings(approver_token=SecretStr("short"))
+
+
+# log.debug("Defines the test that neither server listens beyond this machine")
+@pytest.mark.parametrize("field", ["api_host", "dashboard_host"])
+def test_servers_refuse_to_listen_beyond_this_machine(field: str) -> None:
+    """Asking and the dashboard need no sign-in, so both stay local.
+
+    Args:
+        field: The host setting under test.
+    """
+    # log.debug("Names an address every machine on the network can reach")
+    values: dict[str, Any] = {field: "0.0.0.0"}  # noqa: S104 - the address the check must refuse
+    # log.debug("Expects the validation error")
+    with pytest.raises(ValidationError, match="must stay on this machine"):
+        # log.debug("Builds the settings")
+        AppSettings(**values)
