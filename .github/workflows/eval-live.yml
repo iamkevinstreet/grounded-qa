@@ -5,7 +5,7 @@
 ########################################################################
 # Author:            Kevin Street
 # Created on:        2026-10-29
-# Last modified on:  2026-12-23
+# Last modified on:  2026-12-24
 #
 # Runs by hand: a check that the provider accepts the key, retrieval in
 # all three modes, the answer evaluation against a real model, a check
@@ -171,6 +171,8 @@ jobs:
             data/export/
 
       - name: Commit results to the eval-results branch
+        env:
+          ANSWERS: ${{ inputs.answers }}
         run: |
           git config user.name "Kevin Street"
           git config user.email "747156+iamkevinstreet@users.noreply.github.com"
@@ -190,6 +192,6 @@ jobs:
             cp -r "${RUNNER_TEMP}/data/${folder}/." "data/${folder}/"
           done
           git add data/evals/results data/export
-          git commit -m "Evaluation: ${LLM_MODEL}, answers=${{ inputs.answers }}" \
+          git commit -m "Evaluation: ${LLM_MODEL}, answers=${ANSWERS}" \
             || echo "nothing to commit"
           git push origin eval-results

@@ -10,6 +10,10 @@ names belongs to that history and is not in this repository.
 
 ## Unreleased
 
+- **CodeQL reads the workflows too.** It read the Python and the TypeScript, while ai-operations and
+  the two data platforms already had their workflows scanned. One workflow here wrote an input
+  straight into a shell script, the `answers` choice in the live run's commit message. It now
+  reaches the script through the environment, as every other input does.
 - **Every body is measured, and both servers stay on this machine.** SECURITY.md says every request
   body has a size limit, but the check took a body that declared no size for an empty one: a 3 MB
   question sent in chunks was read and parsed. A body sent in chunks, or one that does not declare
