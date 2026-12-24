@@ -5,7 +5,7 @@
 ########################################################################
 # Author:            Kevin Street
 # Created on:        2026-10-14
-# Last modified on:  2026-11-03
+# Last modified on:  2026-12-24
 #
 # One command for each routine task: install, run, dashboard, check,
 # test, eval, publish, audit, diagrams, build. CI runs the same targets.
@@ -22,6 +22,11 @@ NPM := npm --prefix frontend
 # Our own packages install from git, not PyPI, so the PyPI audit leaves them out.
 KDS := kds-args kds-settings kds-logs kds-llm kds-evals kds-standards kds-diagrams
 AUDIT_FILE := data/generated/requirements-audit.txt
+# Pillow 13.0.0, which only fastembed asks for: ImageMath's integer divide or modulo of INT32_MIN
+# by -1 crashes the process (GHSA-rr9w-vmjp-9cg9), and no release mends it yet. Only ImageMath
+# reaches that code, and no package installed here imports it: fastembed takes Image, ImageOps
+# and ExifTags. Drop this once a mended Pillow is out.
+AUDIT_IGNORES := CVE-2026-137940
 
 ########################################################################
 #                                                                      #
@@ -86,7 +91,8 @@ audit-backend:
 	mkdir -p data/generated
 	uv export --project backend --locked --all-extras --all-groups --no-emit-project \
 		$(addprefix --no-emit-package ,$(KDS)) --format requirements.txt -o $(AUDIT_FILE) --quiet
-	$(UV) pip-audit --strict --require-hashes --disable-pip -r $(AUDIT_FILE)
+	$(UV) pip-audit --strict --require-hashes --disable-pip -r $(AUDIT_FILE) \
+		$(addprefix --ignore-vuln ,$(AUDIT_IGNORES))
 
 audit-frontend:
 	$(NPM) audit --audit-level=moderate
