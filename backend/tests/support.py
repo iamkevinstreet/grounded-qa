@@ -6,7 +6,7 @@
 """
 Author:            Kevin Street
 Created on:        2026-10-29
-Last modified on:  2026-11-03
+Last modified on:  2026-12-24
 
 The helpers and values tests share: where the repository's data is,
 an approver token, two small sources, helpers that build and write
@@ -236,8 +236,8 @@ def make_source(source_id: str | None = None, body: str | None = None, **fields:
     # log.debug("Takes the body, which the caller must give")
     body = required(body=body)
     # log.debug("Returns the source with defaults for every field")
-    return Source(
-        **{
+    return Source.model_validate(
+        {
             "id": source_id,
             "title": f"Test source {source_id}",
             "publisher": "Test publisher",

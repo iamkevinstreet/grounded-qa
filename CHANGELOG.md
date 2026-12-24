@@ -18,6 +18,14 @@ names belongs to that history and is not in this repository.
   fastembed takes `Image`, `ImageOps` and `ExifTags`, and this project uses its text embedding
   only. The Makefile gains an `AUDIT_IGNORES` list with this one id and the reason beside it. The
   id comes out when a mended Pillow is out.
+- **The tests' source helper builds a source through its validator.** `make_source` in
+  `backend/tests/support.py` joined its defaults and the fields a test gives with `|` and spread
+  the result into `Source`. mypy 2.4.1 typed the result's values `Any`; mypy 2.5.0 types them
+  `str | Any` and refuses the call, because `flagged` is not a string, so the update to 2.5.0
+  failed the checks. The helper now gives the same mapping to `Source.model_validate`, which
+  takes a mapping of any values and checks each field as the constructor did: four valid calls
+  gave the same source as before, and three invalid ones the same errors. The 145 backend tests
+  pass, and the types pass on mypy 2.4.1 and on 2.5.0.
 - **A way to write from here.** Under the link to the case study, the README gives the email address,
   with a subject that says the email came from this repository, so a reader who found the project on
   GitHub can write without going to the site first.
