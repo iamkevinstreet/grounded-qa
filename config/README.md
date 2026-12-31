@@ -66,6 +66,7 @@ app as well as restarting the service.
 | `[data] results` | `data/evals/results` | Where evaluation results are written |
 | `[data] audit` | `data/generated/audit.sqlite` | The append-only audit log |
 | `[data] export` | `data/export` | Where the CSV files for Tableau go |
+| `[data] passages` | `data/library/passages.jsonl` | Every passage as the service cuts it, one per line, which the warehouse loads |
 | `[data] figures` | `figures.json` | The name of the case study's figures file, written beside the results |
 | `[retrieval] mode` | `keyword` | `keyword` (BM25), `semantic` or `hybrid`; the last two need the `local` extra |
 | `[retrieval] k` | `6` | Passages shown to the model per question (1 to 20) |

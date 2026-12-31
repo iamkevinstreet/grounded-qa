@@ -5,7 +5,7 @@
 ########################################################################
 # Author:            Kevin Street
 # Created on:        2026-10-29
-# Last modified on:  2026-12-24
+# Last modified on:  2026-12-31
 #
 # Every setting the service, the dashboard and the web app read, at its
 # default, and every value two of their files share. No secrets: those
@@ -76,6 +76,7 @@ cases = "data/evals/cases.jsonl"          # questions with expected answers
 results = "data/evals/results"            # where evaluation results are written
 audit = "data/generated/audit.sqlite"     # append-only log of source changes
 export = "data/export"                    # CSV files for Tableau
+passages = "data/library/passages.jsonl"  # every passage, for the warehouse
 figures = "figures.json"                  # the case study's figures, in the results folder
 
 # How passages are cut from the sources and found for a question

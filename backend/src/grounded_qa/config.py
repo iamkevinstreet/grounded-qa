@@ -6,7 +6,7 @@
 """
 Author:            Kevin Street
 Created on:        2026-10-29
-Last modified on:  2026-12-24
+Last modified on:  2026-12-31
 
 Loads the service's settings, the one place they are read: the shared
 kds settings plus the service's own data, retrieval, answer, evaluation,
@@ -120,6 +120,8 @@ class AppSettings(Settings):
     data_audit: Path = Path("data/generated/audit.sqlite")
     # log.debug("Holds where the CSV files for Tableau go")
     data_export: Path = Path("data/export")
+    # log.debug("Holds the file of passages the warehouse loads")
+    data_passages: Path = Path("data/library/passages.jsonl")
     # log.debug("Holds the name of the figures file in the results folder")
     data_figures: str = "figures.json"
 
