@@ -14,8 +14,8 @@ are credited in the advisory unless you would rather not be.
 
 ## Scope
 
-In scope: the service in `backend/`, the web app in `frontend/`, the workflows in `.github/`, and the
-way approved sources are checked and stored.
+In scope: the service in `backend/`, the web app in `frontend/`, the warehouse in `warehouse/`, the
+workflows in `.github/`, and the way approved sources are checked and stored.
 
 Out of scope: the model providers' own services, the U.S. Department of Labor's websites, the
 synthetic test documents in `data/samples/` (they contain prompt injections on purpose), and findings
@@ -35,7 +35,8 @@ see "Unresolved" in the [README](README.md) before running it anywhere public.
 | An unrecorded source change | Every add and remove is written to an audit log that SQLite triggers make append-only |
 | An edited source | Each source carries the SHA-256 of its text; a source that no longer matches stops the service |
 | A prompt injection in a source | The ingest guard holds back instruction-like text; passages are fenced and the rules say fenced text is data |
-| An invented citation | Every quote must appear word for word in the passage it cites, or its claim is removed |
+| An invented citation | Every quote must appear word for word in the passage it cites, or its claim is removed. The warehouse checks each saved quote a second time, down to the document, and its build fails when one is not there |
+| A changed document reaching the warehouse | The loader checks each document against its SHA-256 before any row is written, and fails naming the file; the raw tables refuse a field they do not name |
 | A path or id trick | Source ids are 1-64 lowercase letters, digits and dashes, and every file path is checked to stay in its folder |
 | Abuse of the model | A per-client limit on questions, a size limit on every request body, and a spending budget per process. A body sent in chunks, or one that does not declare its size, is refused and not read |
 | A server open to the network | The API and the dashboard refuse to start on an address other machines can reach: asking a question and reading the dashboard need no sign-in |

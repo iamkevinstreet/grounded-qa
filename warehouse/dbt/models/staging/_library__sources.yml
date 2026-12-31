@@ -1,0 +1,33 @@
+########################################################################
+#                                                                      #
+#          warehouse/dbt/models/staging/_library__sources.yml          #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# The raw tables `python -m pipelines load library` fills from the
+# repository's documents and from the passages the service cuts from
+# them; the rows' own contract is pipelines/rows.py. Freshness says when
+# the load last ran.
+
+sources:
+  - name: library
+    description: >
+      The approved fact sheets and the made-up samples, each checked against
+      the SHA-256 in its front matter, and every passage the service cuts
+      from them.
+    schema: raw_library
+    config:
+      loaded_at_field: loaded_at
+      freshness:
+        warn_after: {count: 36, period: hour}
+        error_after: {count: 72, period: hour}
+    tables:
+      - name: documents
+        description: One row per document, with its provenance and its text.
+      - name: passages
+        description: >
+          One row per passage, the unit the service searches and an answer
+          cites. A document the guard holds back has none.

@@ -5,12 +5,13 @@
 ########################################################################
 # Author:            Kevin Street
 # Created on:        2026-10-14
-# Last modified on:  2026-12-24
+# Last modified on:  2026-12-31
 #
 # One command for each routine task: install, run, dashboard, check,
-# test, eval, publish, audit, diagrams, build. CI runs the same targets.
-# Run them from the repository root, where config/config.toml and data/
-# are found.
+# test, eval, publish, library, audit, diagrams, build and the warehouse.
+# CI runs the same targets. Run them from the repository root, where
+# config/config.toml and data/ are found; the warehouse's own targets
+# run in warehouse/.
 
 ########################################################################
 #                                                                      #
@@ -19,6 +20,7 @@
 ########################################################################
 UV := uv run --project backend --no-sync
 NPM := npm --prefix frontend
+WAREHOUSE := $(MAKE) --no-print-directory -C warehouse
 # Our own packages install from git, not PyPI, so the PyPI audit leaves them out.
 KDS := kds-args kds-settings kds-logs kds-llm kds-evals kds-standards kds-diagrams
 AUDIT_FILE := data/generated/requirements-audit.txt
@@ -33,12 +35,14 @@ AUDIT_IGNORES := CVE-2026-137940
 #                            Routine tasks                             #
 #                                                                      #
 ########################################################################
-.PHONY: install run api web dashboard check check-backend check-frontend test test-backend \
-	test-frontend eval eval-retrieval publish audit audit-backend audit-frontend diagrams build
+.PHONY: install run api web dashboard check check-backend check-frontend check-warehouse test \
+	test-backend test-frontend test-warehouse eval eval-retrieval publish library audit \
+	audit-backend audit-frontend audit-warehouse diagrams build warehouse
 
-install:  ## The backend from uv.lock (with the dashboard) and the frontend from package-lock.json
+install:  ## The backend (with the dashboard), the frontend and the warehouse, each from its lockfile
 	uv sync --project backend --locked --all-extras
 	$(NPM) ci
+	$(WAREHOUSE) install
 
 run:  ## The API on :8000 and the web app on :5173 together; Ctrl-C stops both
 	$(MAKE) -j2 api web
@@ -52,7 +56,7 @@ web:  ## The web app alone; it proxies /api to :8000
 dashboard:  ## The evaluation dashboard on :8050
 	$(UV) python -m grounded_qa.dashboard
 
-check: check-backend check-frontend  ## Every linter, formatter, type check and the code standard
+check: check-backend check-frontend check-warehouse  ## Every linter, formatter, type check and the code standard
 
 check-backend:
 	$(UV) ruff check backend
@@ -65,7 +69,7 @@ check-frontend:
 	$(NPM) run format:check
 	$(NPM) run typecheck
 
-test: test-backend test-frontend  ## Every test, offline and deterministic
+test: test-backend test-frontend test-warehouse  ## Every test, offline and deterministic
 
 test-backend:
 	cd backend && uv run --no-sync pytest -W error
@@ -85,7 +89,10 @@ publish:  ## After a live run: the figures, the Tableau CSV files and the index 
 	$(UV) python -m grounded_qa.evals.export
 	$(UV) python -m grounded_qa.evals.index
 
-audit: audit-backend audit-frontend  ## Known vulnerabilities in every locked dependency
+library:  ## Every passage as the service cuts it, into data/library, for the warehouse to load
+	$(UV) python -m grounded_qa.evals.passages
+
+audit: audit-backend audit-frontend audit-warehouse  ## Known vulnerabilities in every locked dependency
 
 audit-backend:
 	mkdir -p data/generated
@@ -102,3 +109,15 @@ diagrams:  ## Redraw docs/architecture.svg and docs/flow.svg from docs/diagrams.
 
 build:  ## The production web app, in frontend/dist
 	$(NPM) run build
+
+check-warehouse:
+	$(WAREHOUSE) check
+
+test-warehouse:
+	$(WAREHOUSE) test
+
+audit-warehouse:
+	$(WAREHOUSE) audit
+
+warehouse:  ## Load the documents, the questions and every run, then build and test every model
+	$(WAREHOUSE) load build

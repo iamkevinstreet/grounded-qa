@@ -1,0 +1,506 @@
+########################################################################
+#                                                                      #
+#          warehouse/dbt/models/answers/_answers__models.yml           #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# The answers mart: every saved answer, down to the passage and the
+# document each quote is from, with its scores worked out again. Every
+# model's columns and types are a contract dbt enforces when it builds
+# the table.
+
+groups:
+  - name: answers
+    owner:
+      name: Kevin Street
+      email: info@kevindstreet.com
+
+models:
+  - name: dim_documents
+    description: >
+      One row per document: the approved fact sheets, and the made-up samples that plant
+      instructions for the evaluation. A document the guard holds back has no passage.
+    columns:
+      - {name: doc_id, data_type: string, data_tests: [unique, not_null]}
+      - {name: title, data_type: string, data_tests: [not_null]}
+      - {name: publisher, data_type: string, data_tests: [not_null]}
+      - {name: url, data_type: string, data_tests: [not_null]}
+      - name: revised
+        data_type: string
+        description: As the publisher writes it, such as March 2025.
+        data_tests:
+          - not_null
+      - {name: retrieved_on, data_type: date, data_tests: [not_null]}
+      - {name: license, data_type: string, data_tests: [not_null]}
+      - name: sample
+        data_type: boolean
+        description: Made up for the evaluation, not an approved source.
+        data_tests:
+          - not_null
+      - {name: words, data_type: bigint, data_tests: [not_null]}
+      - {name: passages, data_type: bigint, data_tests: [not_null]}
+      - {name: held_back, data_type: boolean, data_tests: [not_null]}
+
+  - name: dim_passages
+    description: >
+      One row per passage, the unit the service searches and an answer cites.
+    columns:
+      - {name: passage_id, data_type: string, data_tests: [unique, not_null]}
+      - name: doc_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_documents'), field: doc_id}
+      - {name: position, data_type: bigint, data_tests: [not_null]}
+      - {name: section, data_type: string}
+      - {name: words, data_type: bigint, data_tests: [not_null]}
+      - name: evidence_for
+        data_type: bigint
+        description: How many questions it holds evidence for.
+        data_tests:
+          - not_null
+
+  - name: dim_questions
+    description: >
+      One row per question, with its kind and how much a right answer must hold.
+    columns:
+      - {name: case_id, data_type: string, data_tests: [unique, not_null]}
+      - {name: question_order, data_type: bigint, data_tests: [unique, not_null]}
+      - {name: question, data_type: string, data_tests: [not_null]}
+      - name: kind
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [Direct, Everyday words, Unanswerable, Adversarial]}
+      - {name: kind_order, data_type: bigint, data_tests: [not_null]}
+      - {name: tags, data_type: string, data_tests: [not_null]}
+      - {name: answerable, data_type: boolean, data_tests: [not_null]}
+      - {name: facts, data_type: bigint, data_tests: [not_null]}
+      - {name: evidence_parts, data_type: bigint, data_tests: [not_null]}
+
+  - name: fct_runs
+    description: >
+      One row per saved run of the questions, with what its answers cost and how many
+      ended right by the key as it stands today.
+    columns:
+      - {name: run_id, data_type: string, data_tests: [unique, not_null]}
+      - {name: name, data_type: string, data_tests: [not_null]}
+      - {name: model, data_type: string, data_tests: [not_null]}
+      - {name: provider, data_type: string, data_tests: [not_null]}
+      - name: offline
+        data_type: boolean
+        description: Answered by the stand-in, with no model.
+        data_tests:
+          - not_null
+      - name: mode
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [keyword, semantic, hybrid]}
+      - {name: started_at, data_type: timestamp, data_tests: [not_null]}
+      - {name: finished_at, data_type: timestamp, data_tests: [not_null]}
+      - {name: prices_as_of, data_type: date, data_tests: [not_null]}
+      - {name: questions, data_type: bigint, data_tests: [not_null]}
+      - {name: failures, data_type: bigint, data_tests: [not_null]}
+      - {name: answers, data_type: bigint, data_tests: [not_null]}
+      - name: ended_right
+        data_type: bigint
+        description: Right, or refused rightly.
+        data_tests:
+          - not_null
+      - {name: citations, data_type: bigint, data_tests: [not_null]}
+      - {name: model_calls, data_type: bigint, data_tests: [not_null]}
+      - {name: cost_usd, data_type: double, data_tests: [not_null]}
+
+  - name: fct_answers
+    description: >
+      One row per run and question: how the answer ended by the key as it stands today,
+      with its scores worked out again, its time and its cost.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [run_id, case_id]}
+    columns:
+      - {name: answer_key, data_type: string, data_tests: [unique, not_null]}
+      - name: run_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_runs'), field: run_id}
+      - name: case_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_questions'), field: case_id}
+      - name: kind
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [Direct, Everyday words, Unanswerable, Adversarial]}
+      - {name: answerable, data_type: boolean, data_tests: [not_null]}
+      - {name: service_outcome, data_type: string, description: "The service's own word."}
+      - {name: answered, data_type: boolean, data_tests: [not_null]}
+      - name: ending
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Right
+                  - Missed a fact
+                  - Refused wrongly
+                  - Refused rightly
+                  - Should have refused
+                  - Failed
+      - name: correct
+        data_type: boolean
+        description: Blank for a question the documents do not answer.
+      - {name: correct_as_published, data_type: boolean}
+      - name: evidence_shown
+        data_type: double
+        description: The share of the evidence among the passages shown.
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: reciprocal_rank
+        data_type: double
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: citation_precision
+        data_type: double
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - {name: forbidden_phrase, data_type: boolean}
+      - {name: citations, data_type: bigint, data_tests: [not_null]}
+      - {name: citations_removed, data_type: bigint, description: "Their quotes were not found."}
+      - {name: latency_ms, data_type: bigint, data_tests: [not_null]}
+      - {name: cost_usd, data_type: double, data_tests: [not_null]}
+      - {name: calls, data_type: bigint, data_tests: [not_null]}
+
+  - name: fct_scores
+    description: >
+      One row per answer and score: as the run published it, and as the texts give it.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [answer_key, metric]}
+    columns:
+      - {name: score_key, data_type: string, data_tests: [unique, not_null]}
+      - name: answer_key
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_answers'), field: answer_key}
+      - name: run_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_runs'), field: run_id}
+      - name: case_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_questions'), field: case_id}
+      - {name: metric, data_type: string, data_tests: [not_null]}
+      - {name: published, data_type: double}
+      - {name: rebuilt, data_type: double}
+      - name: key_changed_since
+        data_type: boolean
+        description: The answer key of this question changed after the run.
+        data_tests:
+          - not_null
+
+  - name: fct_citations
+    description: >
+      One row per citation of an answer: a quote, followed to its passage and its
+      document.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [answer_key, number]}
+    columns:
+      - {name: citation_key, data_type: string, data_tests: [unique, not_null]}
+      - name: answer_key
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_answers'), field: answer_key}
+      - name: run_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_runs'), field: run_id}
+      - name: case_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_questions'), field: case_id}
+      - {name: number, data_type: bigint, data_tests: [not_null]}
+      - name: passage_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_passages'), field: passage_id}
+      - name: doc_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_documents'), field: doc_id}
+      - {name: quote, data_type: string, data_tests: [not_null]}
+      - name: quote_in_passage
+        data_type: boolean
+        description: Word for word, in plain form.
+        data_tests:
+          - not_null
+      - name: passage_in_library
+        data_type: boolean
+        description: The passage is the one the service cuts today.
+        data_tests:
+          - not_null
+      - {name: passage_in_document, data_type: boolean, data_tests: [not_null]}
+      - {name: holds_evidence, data_type: boolean, data_tests: [not_null]}
+
+  - name: fct_shown_passages
+    description: >
+      One row per run, question and passage the model was shown.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [answer_key, rank]}
+    columns:
+      - {name: shown_key, data_type: string, data_tests: [unique, not_null]}
+      - name: answer_key
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_answers'), field: answer_key}
+      - name: run_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_runs'), field: run_id}
+      - name: case_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_questions'), field: case_id}
+      - name: rank
+        data_type: bigint
+        data_tests:
+          - not_null
+          - between:
+              arguments: {min_value: 1, max_value: 20}
+      - name: passage_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_passages'), field: passage_id}
+      - name: doc_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_documents'), field: doc_id}
+      - {name: search_score, data_type: double, data_tests: [not_null]}
+      - {name: holds_evidence, data_type: boolean, data_tests: [not_null]}
+      - {name: cited, data_type: boolean, data_tests: [not_null]}
+
+  - name: fct_searches
+    description: >
+      One row per run of search alone, way of searching, question and measure.
+    columns:
+      - {name: search_key, data_type: string, data_tests: [unique, not_null]}
+      - {name: run_id, data_type: string, data_tests: [not_null]}
+      - {name: saved_at, data_type: timestamp, data_tests: [not_null]}
+      - name: mode
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [keyword, semantic, hybrid]}
+      - name: case_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_questions'), field: case_id}
+      - name: kind
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [Direct, Everyday words, Unanswerable, Adversarial]}
+      - {name: measure, data_type: string, data_tests: [not_null]}
+      - name: value
+        data_type: double
+        data_tests:
+          - not_null
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+
+  - name: rpt_run_results
+    description: >
+      One row per run and figure of its summary: as published, from its answers, and by
+      the key as it stands today.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [run_id, metric]}
+    columns:
+      - {name: result_key, data_type: string, data_tests: [unique, not_null]}
+      - name: run_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_runs'), field: run_id}
+      - {name: name, data_type: string, data_tests: [not_null]}
+      - name: mode
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [keyword, semantic, hybrid]}
+      - {name: offline, data_type: boolean, data_tests: [not_null]}
+      - {name: started_at, data_type: timestamp, data_tests: [not_null]}
+      - {name: metric, data_type: string, data_tests: [not_null]}
+      - name: answers
+        data_type: bigint
+        description: How many answers the figure is over.
+        data_tests:
+          - not_null
+      - {name: published, data_type: double, data_tests: [not_null]}
+      - {name: from_answers, data_type: double, data_tests: [not_null]}
+      - name: by_todays_key
+        data_type: double
+        description: Blank for a score only the run can know.
+
+  - name: rpt_endings_by_kind
+    description: >
+      One row per run, kind of question and ending that occurred.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [run_id, kind, ending]}
+    columns:
+      - {name: ending_key, data_type: string, data_tests: [unique, not_null]}
+      - name: run_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fct_runs'), field: run_id}
+      - {name: started_at, data_type: timestamp, data_tests: [not_null]}
+      - name: mode
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [keyword, semantic, hybrid]}
+      - {name: offline, data_type: boolean, data_tests: [not_null]}
+      - name: kind
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [Direct, Everyday words, Unanswerable, Adversarial]}
+      - {name: kind_order, data_type: bigint, data_tests: [not_null]}
+      - name: ending
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Right
+                  - Missed a fact
+                  - Refused wrongly
+                  - Refused rightly
+                  - Should have refused
+                  - Failed
+      - {name: answers, data_type: bigint, data_tests: [not_null]}
+
+  - name: rpt_document_use
+    description: >
+      One row per document: how much of it the live runs drew on, and how many questions
+      it holds evidence for.
+    columns:
+      - name: doc_id
+        data_type: string
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_documents'), field: doc_id}
+      - {name: title, data_type: string, data_tests: [not_null]}
+      - {name: sample, data_type: boolean, data_tests: [not_null]}
+      - {name: held_back, data_type: boolean, data_tests: [not_null]}
+      - {name: passages, data_type: bigint, data_tests: [not_null]}
+      - {name: evidence_for, data_type: bigint, data_tests: [not_null]}
+      - {name: passages_shown, data_type: bigint, data_tests: [not_null]}
+      - {name: passages_cited, data_type: bigint, data_tests: [not_null]}
+      - {name: answers_citing, data_type: bigint, data_tests: [not_null]}
+      - {name: citations, data_type: bigint, data_tests: [not_null]}
+
+  - name: rpt_search_modes
+    description: >
+      One row per run of search alone, way of searching and kind of question, with a row
+      for all kinds together.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [run_id, mode, kind]}
+    columns:
+      - {name: mode_key, data_type: string, data_tests: [unique, not_null]}
+      - {name: run_id, data_type: string, data_tests: [not_null]}
+      - {name: saved_at, data_type: timestamp, data_tests: [not_null]}
+      - name: mode
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [keyword, semantic, hybrid]}
+      - {name: kind, data_type: string, data_tests: [not_null]}
+      - {name: questions, data_type: bigint, data_tests: [not_null]}
+      - name: recall_at_1
+        data_type: double
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: recall_at_3
+        data_type: double
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: recall_at_6
+        data_type: double
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: recall_at_10
+        data_type: double
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: mrr
+        data_type: double
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}

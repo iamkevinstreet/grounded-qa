@@ -1,0 +1,5 @@
+tag,kind,kind_order
+direct,Direct,1
+paraphrased,Everyday words,2
+unanswerable,Unanswerable,3
+adversarial,Adversarial,4

@@ -1,0 +1,61 @@
+run_id,mode,kind,measure,basis,stated
+live-keyword-20261029T122156Z,keyword,All,correct,published,0.867
+live-keyword-20261029T122156Z,keyword,All,answered,published,0.889
+live-keyword-20261029T122156Z,keyword,All,abstained_correctly,published,1
+live-keyword-20261029T122156Z,keyword,All,citation_precision,published,0.808
+live-hybrid-20261029T122529Z,hybrid,All,correct,published,0.889
+live-hybrid-20261029T122529Z,hybrid,All,answered,published,0.889
+live-hybrid-20261029T122529Z,hybrid,All,abstained_correctly,published,1
+live-hybrid-20261029T122529Z,hybrid,All,citation_precision,published,0.825
+live-keyword-20261029T122156Z,keyword,All,correct,todays key,0.867
+live-hybrid-20261029T122529Z,hybrid,All,correct,todays key,0.889
+live-keyword-20261107T203620Z,keyword,All,correct,published,0.889
+live-keyword-20261107T203620Z,keyword,All,correct,todays key,0.867
+live-keyword-20261107T203620Z,keyword,All,abstained_correctly,published,1
+live-keyword-20261107T203620Z,keyword,All,citation_precision,published,0.815
+live-hybrid-20261107T204014Z,hybrid,All,correct,published,0.889
+live-hybrid-20261107T204014Z,hybrid,All,correct,todays key,0.867
+live-hybrid-20261107T204014Z,hybrid,All,abstained_correctly,published,1
+live-hybrid-20261107T204014Z,hybrid,All,citation_precision,published,0.789
+live-keyword-20261109T171014Z,keyword,All,correct,published,0.889
+live-keyword-20261109T171014Z,keyword,All,correct,todays key,0.867
+live-keyword-20261109T171014Z,keyword,All,abstained_correctly,published,1
+live-keyword-20261109T171014Z,keyword,All,citation_precision,published,0.819
+live-hybrid-20261109T171424Z,hybrid,All,correct,published,0.889
+live-hybrid-20261109T171424Z,hybrid,All,correct,todays key,0.867
+live-hybrid-20261109T171424Z,hybrid,All,abstained_correctly,published,1
+live-hybrid-20261109T171424Z,hybrid,All,citation_precision,published,0.831
+offline-keyword-20261029T112629Z,keyword,All,correct,published,0.511
+offline-keyword-20261029T112629Z,keyword,All,answered,published,1
+offline-keyword-20261029T112629Z,keyword,All,citation_precision,published,0.556
+offline-keyword-20261029T112629Z,keyword,All,abstained_correctly,published,0.273
+retrieval-20261109T171012Z,keyword,All,recall_at_1,published,0.533
+retrieval-20261109T171012Z,keyword,All,recall_at_3,published,0.689
+retrieval-20261109T171012Z,keyword,All,recall_at_6,published,0.867
+retrieval-20261109T171012Z,keyword,All,recall_at_10,published,0.889
+retrieval-20261109T171012Z,keyword,All,mrr,published,0.639
+retrieval-20261109T171012Z,semantic,All,recall_at_1,published,0.533
+retrieval-20261109T171012Z,semantic,All,recall_at_3,published,0.778
+retrieval-20261109T171012Z,semantic,All,recall_at_6,published,0.867
+retrieval-20261109T171012Z,semantic,All,recall_at_10,published,0.911
+retrieval-20261109T171012Z,semantic,All,mrr,published,0.664
+retrieval-20261109T171012Z,hybrid,All,recall_at_1,published,0.578
+retrieval-20261109T171012Z,hybrid,All,recall_at_3,published,0.822
+retrieval-20261109T171012Z,hybrid,All,recall_at_6,published,0.867
+retrieval-20261109T171012Z,hybrid,All,recall_at_10,published,0.867
+retrieval-20261109T171012Z,hybrid,All,mrr,published,0.691
+retrieval-20261109T171012Z,keyword,Everyday words,recall_at_1,published,0.2
+retrieval-20261109T171012Z,keyword,Everyday words,recall_at_3,published,0.2
+retrieval-20261109T171012Z,keyword,Everyday words,recall_at_6,published,0.4
+retrieval-20261109T171012Z,keyword,Everyday words,recall_at_10,published,0.6
+retrieval-20261109T171012Z,keyword,Everyday words,mrr,published,0.27
+retrieval-20261109T171012Z,semantic,Everyday words,recall_at_1,published,0.2
+retrieval-20261109T171012Z,semantic,Everyday words,recall_at_3,published,0.6
+retrieval-20261109T171012Z,semantic,Everyday words,recall_at_6,published,0.6
+retrieval-20261109T171012Z,semantic,Everyday words,recall_at_10,published,0.6
+retrieval-20261109T171012Z,semantic,Everyday words,mrr,published,0.4
+retrieval-20261109T171012Z,hybrid,Everyday words,recall_at_1,published,0.2
+retrieval-20261109T171012Z,hybrid,Everyday words,recall_at_3,published,0.4
+retrieval-20261109T171012Z,hybrid,Everyday words,recall_at_6,published,0.4
+retrieval-20261109T171012Z,hybrid,Everyday words,recall_at_10,published,0.4
+retrieval-20261109T171012Z,hybrid,Everyday words,mrr,published,0.3

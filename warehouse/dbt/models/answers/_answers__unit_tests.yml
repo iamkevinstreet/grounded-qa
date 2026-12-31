@@ -1,0 +1,54 @@
+########################################################################
+#                                                                      #
+#        warehouse/dbt/models/answers/_answers__unit_tests.yml         #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# A unit test of the one rule every chart rests on: how a question
+# ended, checked on hand-written rows before any real data is read.
+
+unit_tests:
+  - name: a_question_ends_in_one_of_six_ways
+    description: By whether the documents answer it, whether it was answered, and the facts held.
+    model: fct_answers
+    given:
+      - input: ref('stg_evaluations__answers')
+        rows:
+          - {answer_key: right, run_id: r, case_id: known, ok: true, answered: true}
+          - {answer_key: missed, run_id: s, case_id: known, ok: true, answered: true}
+          - {answer_key: wrongly, run_id: t, case_id: known, ok: true, answered: false}
+          - {answer_key: rightly, run_id: r, case_id: unknown, ok: true, answered: false}
+          - {answer_key: should, run_id: s, case_id: unknown, ok: true, answered: true}
+          - {answer_key: failed, run_id: t, case_id: unknown, ok: false, answered: false}
+      - input: ref('int_questions__kinds')
+        rows:
+          - {case_id: known, kind: Direct, answerable: true}
+          - {case_id: unknown, kind: Unanswerable, answerable: false}
+      - input: ref('fct_scores')
+        rows:
+          - {answer_key: right, metric: correct, published: 1, rebuilt: 1}
+          - {answer_key: missed, metric: correct, published: 1, rebuilt: 0}
+          - {answer_key: wrongly, metric: correct, published: 0, rebuilt: 0}
+          - {answer_key: rightly, metric: abstained_correctly, published: 1, rebuilt: 1}
+          - {answer_key: should, metric: abstained_correctly, published: 0, rebuilt: 0}
+      - input: ref('stg_evaluations__citations')
+        rows:
+          - {answer_key: right, citation_key: a}
+          - {answer_key: right, citation_key: b}
+    expect:
+      rows:
+        - {answer_key: right, ending: Right, correct: true, correct_as_published: true,
+           citations: 2}
+        - {answer_key: missed, ending: Missed a fact, correct: false, correct_as_published: true,
+           citations: 0}
+        - {answer_key: wrongly, ending: Refused wrongly, correct: false,
+           correct_as_published: false, citations: 0}
+        - {answer_key: rightly, ending: Refused rightly, correct: null, correct_as_published: null,
+           citations: 0}
+        - {answer_key: should, ending: Should have refused, correct: null,
+           correct_as_published: null, citations: 0}
+        - {answer_key: failed, ending: Failed, correct: null, correct_as_published: null,
+           citations: 0}

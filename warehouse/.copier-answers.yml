@@ -1,0 +1,10 @@
+# Written by Copier from the utils project template; `copier update` changes it.
+_commit: 92621e4
+_src_path: gh:iamkevinstreet/utils
+description: 'Every answer of the Q&A scored again from the raw files, down to the
+    passage and the fact sheet each quote is from: dlt loads the library and the evaluations,
+    dbt models them, and Airflow schedules both.'
+folder: warehouse
+project_name: Grounded Q&A warehouse
+repo: grounded-qa
+utils_commit: 09047eb2fbe69745b66d4c87968a8f67a2a60fa9

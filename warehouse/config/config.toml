@@ -1,0 +1,50 @@
+########################################################################
+#                                                                      #
+#                     warehouse/config/config.toml                     #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# Every setting the loaders, the build and the DAGs read, at its
+# default. No secrets: those go in config/.env.
+#
+# Each key's name is its section and key joined: [warehouse] path is
+# warehouse_path, and the environment variable WAREHOUSE_PATH overrides
+# it. A test keeps this file equal to the defaults in code.
+
+[warehouse]
+destination = "duckdb"                    # duckdb | databricks | snowflake
+path = "data/generated/warehouse.duckdb"  # the DuckDB file dlt loads and dbt builds in
+state = "data/generated/dlt"              # dlt's pipeline state
+
+[dbt]
+project = "dbt"                           # the dbt project, which also holds profiles.yml
+target = "dev"                            # dev is DuckDB, prod Databricks, snowflake Snowflake
+threads = 4                               # models dbt builds at once
+
+[databricks]
+catalog = "kds"                           # the Unity Catalog catalog every schema lives in
+
+[snowflake]
+database = "KDS"                          # the Snowflake database every schema lives in
+
+[library]
+dataset = "raw_library"                   # the schema the documents and their passages load into
+sources = "../data/sources"               # the approved fact sheets
+samples = "../data/samples"               # made-up documents only the evaluation reads
+passages = "../data/library/passages.jsonl"  # the passages the service cuts; `make library` writes them
+
+[evaluations]
+dataset = "raw_evaluations"               # the schema the questions and the runs load into
+cases = "../data/evals/cases.jsonl"       # the questions, with what a right answer must hold
+results = "../data/evals/results"         # the saved runs, one JSON file each
+app_config = "../config/config.toml"      # the app's settings, whose [eval] canaries no answer may repeat
+
+[files]
+encoding = "utf-8"                        # every file read or written
+
+[log]
+dir = "logs"                              # one YYYY-MM-DD.jsonl file per day
+level = "INFO"                            # DEBUG | INFO | WARNING | ERROR

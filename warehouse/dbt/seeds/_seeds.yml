@@ -1,0 +1,63 @@
+########################################################################
+#                                                                      #
+#                    warehouse/dbt/seeds/_seeds.yml                    #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# Reference tables kept in the repository: the kind each tag names, the
+# changes made to the answer key after a run was scored, and the results
+# the README states, which the build must arrive at too.
+
+seeds:
+  - name: question_kinds
+    description: >
+      The tag that names each kind of question, with the word the dashboard
+      and the case study show for it, in their order.
+    config:
+      column_types:
+        tag: string
+        kind: string
+        kind_order: bigint
+    columns:
+      - name: tag
+        data_tests: [unique, not_null]
+
+  - name: answer_key_changes
+    description: >
+      Each change to the answer key that can turn a score: a run scored
+      before it keeps the score it published, and the mart shows both.
+    config:
+      column_types:
+        case_id: string
+        metric: string
+        changed_at: timestamp
+        version: string
+        reason: string
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [case_id, metric]}
+    columns:
+      - name: case_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_questions'), field: case_id}
+
+  - name: stated_results
+    description: >
+      The results the README states, each with the run it is from, as a share
+      to three places. The basis says whether it is by the key the run was
+      scored with (published) or by the one that stands today.
+    config:
+      column_types:
+        run_id: string
+        mode: string
+        kind: string
+        measure: string
+        basis: string
+        stated: double
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [run_id, mode, kind, measure, basis]}

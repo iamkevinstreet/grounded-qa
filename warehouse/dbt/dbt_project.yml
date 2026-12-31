@@ -1,0 +1,57 @@
+########################################################################
+#                                                                      #
+#                    warehouse/dbt/dbt_project.yml                     #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# The one dbt project: staging views over the raw tables dlt loads,
+# intermediate views that work every score of every answer out again
+# from the texts, and one published mart, the answers, each a table with
+# an enforced contract. It builds in DuckDB, on a laptop and in CI.
+
+name: grounded_qa
+version: "0.1.0"
+config-version: 2
+profile: warehouse
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+clean-targets: ["target", "logs"]
+
+# No usage data leaves the machine, and no version check calls out.
+flags:
+  send_anonymous_usage_stats: false
+  version_check: false
+
+models:
+  grounded_qa:
+    # One view per raw table: renamed, cast, texts put in plain form, nothing joined.
+    staging:
+      +schema: staging
+      +materialized: view
+    # The answers lined up with the key, the passages and the documents, for the mart to share.
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    # The answers: facts, dimensions and reports, with contracts.
+    answers:
+      +schema: answers
+      +materialized: table
+      +group: answers
+      +access: public
+      +contract:
+        enforced: true
+
+seeds:
+  grounded_qa:
+    +schema: reference
+
+data_tests:
+  grounded_qa:
+    +severity: error

@@ -10,6 +10,22 @@ names belongs to that history and is not in this repository.
 
 ## Unreleased
 
+- **A warehouse of the answers.** The new `warehouse/` folder holds the repository's data layers: dlt
+  loads the fact sheets, the passages the service cuts from them, the questions with their answer key
+  and every saved run into DuckDB; dbt builds 20 views and 13 tables over them, with 4 unit tests and
+  247 data tests; and three Airflow DAGs run both loads and the build. It scores every saved answer
+  again, in SQL, from the raw texts. Of the 2,094 published scores the texts decide, 2,090 come to the
+  same value, and the other 4 are the `sick-mom` answers of the runs before v0.4.2 made that key
+  stricter. It follows all 772 quotes to their passage and their fact sheet. Its build fails when a
+  quote is not there, a score does not hold, or a result the README states is not what the files come
+  to. 21 tests, two CI jobs, its licences in the licences job, and a `daily` workflow that runs each
+  DAG end to end through Airflow at 06:09 UTC. It has not been built on Databricks or Snowflake.
+- **Every passage in a file.** `make library` (`python -m grounded_qa.evals.passages`) writes the 342
+  passages the service cuts from the fact sheets and the samples to `data/library/passages.jsonl`, so
+  the warehouse reads them without a second copy of the cutting rules. A document the guard holds back
+  has none there, as it has none in the service. A test fails when a source, a sample or the limit
+  changes and the file is not written again. 2 new tests; 160 backend tests.
+- **CI can be started by hand** on any branch, so a branch is checked before it lands.
 - **CodeQL reads the workflows too.** It read the Python and the TypeScript, while ai-operations and
   the two data platforms already had their workflows scanned. One workflow here wrote an input
   straight into a shell script, the `answers` choice in the live run's commit message. It now

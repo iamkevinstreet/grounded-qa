@@ -1,0 +1,49 @@
+########################################################################
+#                                                                      #
+#        warehouse/dbt/models/staging/_evaluations__sources.yml        #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# The raw tables `python -m pipelines load evaluations` fills from the
+# questions, their answer key and every saved run; the rows' own
+# contract is pipelines/rows.py. Freshness says when the load last ran.
+
+sources:
+  - name: evaluations
+    description: >
+      The questions with what a right answer must hold, and every saved run
+      of them: live, offline, and of search alone.
+    schema: raw_evaluations
+    config:
+      loaded_at_field: loaded_at
+      freshness:
+        warn_after: {count: 36, period: hour}
+        error_after: {count: 72, period: hour}
+    tables:
+      - name: questions
+        description: One row per question.
+      - name: question_tags
+        description: One row per question and tag.
+      - name: question_phrases
+        description: >
+          One row per question, fact and accepted wording; fact 0 holds the
+          phrases no answer may hold.
+      - name: question_evidence
+        description: One row per question, part of the answer and span that supports it.
+      - name: runs
+        description: One row per saved run of the questions.
+      - name: run_figures
+        description: One row per run and figure of its summary.
+      - name: answers
+        description: One row per run and question.
+      - name: scores
+        description: One row per run, question and score, as published.
+      - name: shown_passages
+        description: One row per run, question and passage the model was shown.
+      - name: citations
+        description: One row per run, question and quote.
+      - name: searches
+        description: One row per run of search alone, mode, question and measure.

@@ -105,6 +105,19 @@ client's model. `ask` calls the model, so every MCP client's questions together 
 6. **Answer or say why not:** `answered`, with each quote highlighted in its passage; or
    `not_covered`, `unverified` or `no_passages`, each explained to the reader.
 
+## The answer warehouse
+
+The repository's data layers, in [`warehouse/`](warehouse/README.md): dlt loads the fact sheets, the
+passages the service cuts from them, the questions with their answer key and every saved run; dbt
+models them into the `answers` mart; Airflow schedules both loads and the build. It runs on DuckDB,
+on a laptop, in CI and once a day.
+
+It scores every saved answer a second time, in SQL, from the raw texts. Of the 2,094 published scores
+the texts decide, 2,090 come to the same value, and the other 4 are the `sick-mom` answers, whose key
+was made stricter after those runs ([Results](#results)). It follows each of the 772 quotes to the
+passage it cites and the fact sheet behind it. The build fails when a quote is not there, when a score
+does not hold, or when a result this README states is not what the files come to.
+
 ## Design
 
 - **Context:** a general chatbot answers from training, cannot show its evidence, can invent
@@ -120,9 +133,9 @@ client's model. `ask` calls the model, so every MCP client's questions together 
   model gives semantic and hybrid modes instead.
 - **Chosen solution:** retrieve, fence, draft as JSON, check every quote, and return only what held,
   over sources that carry their own SHA-256 and change only through audited approver routes.
-- **Test plan:** 158 backend and 14 frontend tests, a test proving every expected answer's evidence
-  is in its source, and a 56-case evaluation, offline in CI and live by hand. In a live run a model
-  judge also grades each answered case against the expected facts and the whole text of the
+- **Test plan:** 160 backend, 14 frontend and 21 warehouse tests, a test proving every expected
+  answer's evidence is in its source, and a 56-case evaluation, offline in CI and live by hand. In a
+  live run a model judge also grades each answered case against the expected facts and the whole text of the
   passages it cites, and the run reports how often the judge agrees with the fixed check
   (`judge_agrees`), since a phrase check can miss a right answer worded another way, and what the
   judge spent (`judge_cost_usd`), on a budget of its own. Targets set
@@ -284,9 +297,10 @@ Development, builds, tests, licence scans, deployments and data refreshes run on
 7:00 AM to 5:00 PM in Chicago (America/Chicago, daylight saving included). Every job in this
 repository's workflows starts with the permitted-hours check from
 [utils](https://github.com/iamkevinstreet/utils#permitted-hours), which refuses a job that could
-still be running when those hours begin, with 15 minutes kept in reserve. Dependabot opens its
-weekly updates on Saturday at 6:00 AM, and the workflow that lands them runs at 09:17 UTC on
-weekdays, 3:17 or 4:17 AM in Chicago.
+still be running when those hours begin, with 15 minutes kept in reserve. The warehouse's daily run
+is set for 06:09 UTC, which is 12:09 AM or 1:09 AM in Chicago. Dependabot opens its weekly updates on
+Saturday at 6:00 AM, and the workflow that lands them runs at 09:17 UTC on weekdays, 3:17 or 4:17 AM
+in Chicago.
 
 What this does not control: GitHub may start a scheduled workflow late, which the check allows for;
 Dependabot opens a security update when an advisory appears, at any hour; CodeQL's scan is a
@@ -296,7 +310,7 @@ security control and is left out; and nothing on GitHub stops a push.
 
 ```sh
 make check   # ruff, mypy (strict), kds-standards, ESLint, Stylelint, Prettier, tsc
-make test    # 158 backend and 14 frontend tests
+make test    # 160 backend, 14 frontend and 21 warehouse tests
 make eval    # the offline evaluation
 ```
 
@@ -322,15 +336,17 @@ grounded-qa/
 │   ├── src/grounded_qa/  config.py, core/ (the logic), api/ (FastAPI), mcp_server/ (the MCP
 │   │                     server), evals/ (scorers, runner, exports), dashboard/ (the Dash app,
 │   │                     the case study's figures)
-│   └── tests/            158 tests, offline
+│   └── tests/            160 tests, offline
 ├── frontend/             the web app (React, TypeScript, Vite)
 │   ├── src/              pages/, components/, lib/, styles/, the API client, config.ts
 │   └── tests/            14 tests
+├── warehouse/            the answer warehouse: dlt loads, the dbt project and the Airflow DAGs (Python)
 ├── config/               config.toml (every setting and shared value), .env.example, README.md
-├── data/                 sources/ (22 fact sheets), samples/ (2 synthetic), evals/ (cases,
-│                         results, figures, index), export/ (the Tableau files)
+├── data/                 sources/ (22 fact sheets), samples/ (2 synthetic), library/ (the passages),
+│                         evals/ (cases, results, figures, index), export/ (the Tableau files)
 ├── docs/                 diagrams.toml and the two SVGs it draws
-└── .github/              CI, CodeQL, the live evaluation, Dependabot and the workflow that lands its updates
+└── .github/              CI, CodeQL, the live evaluation, the warehouse's daily run, Dependabot and the
+                          workflow that lands its updates
 ```
 
 Every source file opens with a box holding its path and a doc block (author, dates, what the file
@@ -344,11 +360,14 @@ block says what each parameter is for and what comes back.
 The `licences` job in CI installs every dependency group and lists the licence each dependency
 declares, direct and transitive: Python's from the installed packages, npm's from the lockfile. It
 fails on a licence outside the allowed list that no person has reviewed.
-[`config/licences.toml`](config/licences.toml) records the packages a person has decided to keep,
-and the ones found and not yet decided, which pass with a warning.
+[`config/licences.toml`](config/licences.toml), and
+[`warehouse/config/licences.toml`](warehouse/config/licences.toml) for the warehouse, record the
+packages a person has decided to keep, and the ones found and not yet decided, which pass with a
+warning.
 
-On Dec 6, 2026 it listed 126 Python packages and 303 npm packages. 1 waits for review, each with
-what was found: `py_rust_stemmers`.
+On Dec 31, 2026 it listed 126 Python packages for the backend, 223 for the warehouse and 302 npm
+packages. 3 wait for review, each with what was found: `py_rust_stemmers`, `text-unidecode`,
+`databricks-zerobus-ingest-sdk`.
 
 It reads what packages declare, not licence texts; it does not list system libraries, GitHub Actions
 or what a hosted runner brings; and a pass means nothing new needs a look, not that anything is

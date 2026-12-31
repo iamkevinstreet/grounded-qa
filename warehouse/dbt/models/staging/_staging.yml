@@ -1,0 +1,146 @@
+########################################################################
+#                                                                      #
+#              warehouse/dbt/models/staging/_staging.yml               #
+#                                                                      #
+########################################################################
+# Author:            Kevin Street
+# Created on:        2026-12-31
+# Last modified on:  2026-12-31
+#
+# The staging views' grains and values, tested as early as they can
+# be: a copy in a raw table fails here, before the mart counts it twice.
+
+models:
+  - name: stg_library__documents
+    description: One row per document, its text in the plain form texts are compared in.
+    columns:
+      - {name: doc_id, data_tests: [unique, not_null]}
+      - {name: sha256, data_tests: [unique, not_null]}
+      - {name: retrieved_on, data_tests: [not_null]}
+
+  - name: stg_library__passages
+    description: One row per passage.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [doc_id, position]}
+    columns:
+      - {name: passage_id, data_tests: [unique, not_null]}
+      - name: doc_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_library__documents'), field: doc_id}
+
+  - name: stg_evaluations__questions
+    description: One row per question.
+    columns:
+      - {name: case_id, data_tests: [unique, not_null]}
+      - {name: question_order, data_tests: [unique, not_null]}
+
+  - name: stg_evaluations__question_tags
+    description: One row per question and tag.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [case_id, tag]}
+    columns:
+      - name: case_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_evaluations__questions'), field: case_id}
+
+  - name: stg_evaluations__question_phrases
+    description: One row per question, fact and accepted wording.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [case_id, fact, position]}
+    columns:
+      - name: case_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_evaluations__questions'), field: case_id}
+
+  - name: stg_evaluations__question_evidence
+    description: One row per question, part of the answer and supporting span.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [case_id, part, position]}
+    columns:
+      - name: case_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_evaluations__questions'), field: case_id}
+      - name: doc_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_library__documents'), field: doc_id}
+
+  - name: stg_evaluations__runs
+    description: One row per saved run.
+    columns:
+      - {name: run_id, data_tests: [unique, not_null]}
+      - name: mode
+        data_tests:
+          - accepted_values:
+              arguments: {values: [keyword, semantic, hybrid]}
+
+  - name: stg_evaluations__run_figures
+    description: One row per run and published figure.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [run_id, metric]}
+
+  - name: stg_evaluations__answers
+    description: One row per run and question.
+    columns:
+      - {name: answer_key, data_tests: [unique, not_null]}
+      - name: run_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_evaluations__runs'), field: run_id}
+      - name: case_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_evaluations__questions'), field: case_id}
+      - name: service_outcome
+        data_tests:
+          - accepted_values:
+              arguments: {values: [answered, not_covered, unverified, no_passages]}
+
+  - name: stg_evaluations__scores
+    description: One row per run, question and published score.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [answer_key, metric]}
+
+  - name: stg_evaluations__shown_passages
+    description: One row per run, question and passage shown.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [answer_key, rank]}
+      - unique_combination:
+          arguments: {columns: [answer_key, passage_id]}
+    columns:
+      - name: passage_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_library__passages'), field: passage_id}
+
+  - name: stg_evaluations__citations
+    description: One row per run, question and citation.
+    columns:
+      - {name: citation_key, data_tests: [unique, not_null]}
+      - name: answer_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_evaluations__answers'), field: answer_key}
+
+  - name: stg_evaluations__searches
+    description: One row per run of search alone, mode, question and measure.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [run_id, mode, case_id, measure]}
+    columns:
+      - name: value
+        data_tests:
+          - not_null
+          - between:
+              arguments: {min_value: 0, max_value: 1}
